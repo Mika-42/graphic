@@ -26,7 +26,7 @@ export namespace mka::graphic {
         class Layout {
         public:
 			Layout(View* parent) : parentView(parent) {
-				if(!parentView) {
+				if(!parent) {
 					Log::warn("Layout parent is not set.");
 				}
 
@@ -150,6 +150,8 @@ export namespace mka::graphic {
         const bool &isVisible() const { return visible; }
         const bool &isKeyboardFocused() const { return keyboardFocus; }
         const bool &isMouseFocused() const { return mouseFocus; }
+		const SizeMode &getSizeMode() const { return sizeMode; }
+
         bool isClip() const { return clipRect.flags.y; }
 
 		const glm::vec2& getPrefferedSize() { return size.preferred; }
@@ -421,7 +423,6 @@ export namespace mka::graphic {
         } size = {};
 
         SizeMode sizeMode = SizeMode::Fixed;
-
         glm::vec4 geometry = glm::vec4(0.0f);
         glm::vec2 relativePosition = glm::vec2(0.0f);
         glm::vec2 overflows = glm::vec2(0.0f);

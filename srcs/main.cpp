@@ -147,9 +147,11 @@ int main() {
   rectB->setPreferredSize(glm::vec2{250.0f});
   rectC->setPreferredSize(glm::vec2{70.0f});
 
+  rectB->setSizeMode(View::SizeMode::Fill);
+
   auto s = std::make_shared<StackLayout>(root.get());
 	  s->setDirection(StackLayout::Direction::Vertical)
-	  .setAlign(StackLayout::Align::End)
+	  .setAlign(StackLayout::Align::Center)
 	  .setGap(12.0f);
 
   root->setLayout(s);

@@ -37,11 +37,15 @@ class RootView final: private View {
 public: // expose base method
 	  using View::getOverflows; 
 	  using View::isKeyboardFocused;
-	using View::isMouseFocused;
-
+	  using View::isMouseFocused;
+		using View::getPrefferedSize;
+		using View::getMinSize;
+		using View::getMaxSize;
+		using View::getGeometry;
 public:
 
   RootView() : View() {
+	  
   }
 
     void addRoot(std::shared_ptr<View> child) {
@@ -50,7 +54,7 @@ public:
 		}
 	}
 //--- NOTE : everything under, (public/private/protected) do not exist for child trying to access by parent
-	void updateRoot(Renderer &renderer) {
+	void updateRoot(Renderer &renderer) {	
 		updateChildren(renderer);
 	}
 
@@ -58,6 +62,15 @@ public:
 		setPosition(glm::vec2(0.0f));
 		setSizeMode(View::SizeMode::Fixed);
 		setPreferredSize(g);
+		
+		for(auto& child : children) {
+			if(child) {
+				child->setPreferredSize(g);
+			}
+		}
+
+		updateData();
+        updateGeometry();
 	}
 
   // Nouvelle méthode publique : trie TOUS les enfants visibles
