@@ -41,7 +41,8 @@ public: // expose base method
 
 public:
 
-  RootView() : View() {}
+  RootView() : View() {
+  }
 
     void addRoot(std::shared_ptr<View> child) {
 		if (child && children.empty()) {
@@ -50,7 +51,7 @@ public:
 	}
 //--- NOTE : everything under, (public/private/protected) do not exist for child trying to access by parent
 	void updateRoot(Renderer &renderer) {
-		updateChild(renderer);
+		updateChildren(renderer);
 	}
 
 	void setRootSize(const glm::vec2& g) {
@@ -114,6 +115,8 @@ private:
     // Ajouter le noeud courant (post-order)
     sortedViews.push_back(view);
   }
+
+  std::shared_ptr<View::Layout> l;
 
 public:
   std::vector<View*> sortedViews;  // public pour accès externe si besoin

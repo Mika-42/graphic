@@ -39,7 +39,6 @@
 - text.cppm
 - view.cppm
 - context.cppm
-- log.cppm
 - renderer.cppm
 - sanitize.cppm
 - text_rasterizer.cppm

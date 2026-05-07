@@ -484,7 +484,7 @@ export namespace mka::graphic {
                 rectangles.clear();
                 return;
             }
-
+	
             for (auto &rect : rectangles) {
                 sanitizeRectangle(rect);
             }

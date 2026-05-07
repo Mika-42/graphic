@@ -25,21 +25,38 @@ export namespace mka::graphic {
         friend class Layout;
         class Layout {
         public:
-			Layout(View& parent) : parentView(parent) {}
-            virtual void apply() {	
-			};
+			Layout(View* parent) : parentView(parent) {
+				if(!parentView) {
+					Log::warn("Layout parent is not set.");
+				}
+
+			}
+            virtual void apply() {
+
+				if(!parentView) {
+					return;
+				}
+            	const glm::vec2 available = { 
+				parentView->geometry.z,
+				   parentView->geometry.w
+				};
+
+				for(auto &child : children()) {
+					if (!child || !child->isVisible()) { continue; }
+                 
+					glm::vec2 childSize = child->resolveSize(available);
+        
+			        child->setLayoutSize(childSize);
+				}
+			}
 
             virtual ~Layout() = default;
 		
-			std::vector<std::shared_ptr<View>>& children() { return parentView.children; }
-			auto geometry() { return parentView.getGeometry(); } 
+			std::vector<std::shared_ptr<View>>& children() { return parentView->children; }
+			auto geometry() { return parentView->getGeometry(); } 
 		
-			auto resolveSize(View& view, const glm::vec2& available) {
-				return view.resolveSize(available);
-			}
-
 		private:
-			View& parentView;
+			View* parentView;
         };
 
 	public:
@@ -121,11 +138,6 @@ export namespace mka::graphic {
             return pos;
         }
 
-        /*glm::vec2 getSize() { TODO replace by get<Preffered/Min/Max>Size
-            updateData();
-            return glm::vec2{geometry.z, geometry.w};
-        }*/
-
         const glm::vec2 &getOverflows() {
             computeOverflow();
             return overflows;
@@ -141,33 +153,44 @@ export namespace mka::graphic {
         bool isClip() const { return clipRect.flags.y; }
 
 		const glm::vec2& getPrefferedSize() { return size.preferred; }
+		const glm::vec2& getMinSize() { return size.min; }
+		const glm::vec2& getMaxSize() { return size.max; }
     public: // setters
         void setPosition(const glm::vec2 &p) {
             if (!isEq(p, relativePosition)) {
                 PositionChanged.send(p);
+				relativePosition = p;
+				markDirty();
             }
-            relativePosition = p;
-            markDirty();
         }
 
     public:
         void setMinSize(const glm::vec2 &s) {
             size.min.x = sanitizeFloat(s.x);
             size.min.y = sanitizeFloat(s.y);
+            markDirty();
         }
 
         void setMaxSize(const glm::vec2 &s) {
             size.max.x = sanitizeFloat(s.x);
             size.max.y = sanitizeFloat(s.y);
+            markDirty();
         }
 
         void setPreferredSize(const glm::vec2 &s) {
             size.preferred.x = sanitizeFloat(s.x);
             size.preferred.y = sanitizeFloat(s.y);
+			SizeChanged.send(size.preferred);
+            markDirty();
         }
 
-	private:
-        glm::vec2 resolveSize(const glm::vec2 &available) {
+		void setLayoutSize(const glm::vec2& s) {
+			size.preferred.x = sanitizeFloat(s.x);
+			size.preferred.y = sanitizeFloat(s.y);
+			// [IMPORTANT] DO NOT ADD markDirty()
+		}
+       
+		glm::vec2 resolveSize(const glm::vec2 &available) const {
             glm::vec2 s(0.0f);
             glm::vec2 a = glm::max(available, glm::vec2(0.0f));
 
@@ -183,11 +206,8 @@ export namespace mka::graphic {
                     break;
             }
 
-            s.x = std::clamp(s.x, size.min.x, size.max.x);
-            s.y = std::clamp(s.y, size.min.y, size.max.y);
-			return s;
+            return glm::clamp(s, size.min, size.max);
         }
-
 
     public:
         void setVisible(bool v) {
@@ -244,9 +264,8 @@ export namespace mka::graphic {
             scrollOffset.y = y;
         }
 
-		template<typename T>
-		void setLayout() {
-			layout = std::make_shared<T>(*this);
+		void setLayout(std::shared_ptr<Layout> l) {
+			layout = l;
 		}
 
         virtual void draw(Renderer &) {} // TODO make it virtual pure
@@ -254,9 +273,7 @@ export namespace mka::graphic {
     protected: // updates
         void update(Renderer &renderer) {
             
-			if (layout) {
-                layout->apply();
-            }
+			updateData();
 
             updateGeometry();
 
@@ -265,11 +282,12 @@ export namespace mka::graphic {
             currentClipIndex = parent ? parent->getClipIndex() : NO_CLIP;
 
             if (isClip()) {
+				clipRect.geometry = geometry;
                 clipRect.flags.z = currentClipIndex;
                 currentClipIndex = renderer.add(clipRect);
             }
 
-            updateChild(renderer);
+            updateChildren(renderer);
 
             draw(renderer);
         }
@@ -280,7 +298,7 @@ export namespace mka::graphic {
             return sorted;
         }
 
-        void updateChild(Renderer &renderer) {
+        void updateChildren(Renderer &renderer) {
 
             for (auto &child : getSortedChildren()) {
                 if (child && child->isVisible()) {
@@ -304,19 +322,23 @@ export namespace mka::graphic {
         virtual void updateGeometry() {
             const glm::vec2 apos = getPosition(PositionType::Absolute);
           
-			auto parentGeometry = parent->getGeometry();
+			glm::vec2 s;
 
-			auto s = resolveSize({parentGeometry.z, parentGeometry.w});
+			if(parent) {
+				auto parentGeometry = parent->getGeometry();
+				s = resolveSize({parentGeometry.z, parentGeometry.w});
+			} else {
+				s = size.preferred;
+			}
+
 			geometry.x = apos.x + scrollOffset.x;
             geometry.y = apos.y + scrollOffset.y;
             geometry.z = s.x;
 			geometry.w = s.y;
-
-			clipRect.geometry = geometry;
         }
 
         std::vector<std::shared_ptr<View>> children;
-        std::shared_ptr<Layout> layout = std::make_shared<Layout>(*this);
+        std::shared_ptr<Layout> layout = std::make_shared<Layout>(this);
 
         virtual void markDirty() {
             if (updateDepth == 0)
@@ -326,9 +348,16 @@ export namespace mka::graphic {
         const bool &isDirty() const { return dirty; }
 
         void updateData() {
-            if (!dirty || updateDepth > 0)
+            if (!dirty || updateDepth > 0) {
                 return;
+			}
+
             updateDepth++;
+
+			if (layout) {
+				layout->apply();
+			}
+
             updateGeometry();
             updateDepth--;
             dirty = false;

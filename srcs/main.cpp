@@ -8,7 +8,7 @@
 import mka.graphic.window;
 import mka.graphic.opengl.renderer;
 import mka.graphic.view;
-//import mka.graphic.view.stackview;
+import mka.graphic.layout.stack;
 //import mka.graphic.view.gridview;
 import mka.graphic.sanitize;
 import mka.graphic.event;
@@ -139,6 +139,24 @@ int main() {
   // 🟦 ROOT FloatView - Conteneur flottant principal
   auto root = std::make_shared<View>();
 
+  auto rectA = std::make_shared<A>(glm::vec4{1.0f, 0.0f, 0.0f, 1.0f}); // Rouge
+  auto rectB = std::make_shared<A>(glm::vec4{0.0f, 1.0f, 0.0f, 1.0f}); // Rouge
+  auto rectC = std::make_shared<A>(glm::vec4{0.0f, 0.0f, 1.0f, 1.0f}); // Rouge
+
+  rectA->setPreferredSize(glm::vec2{200.0f});
+  rectB->setPreferredSize(glm::vec2{250.0f});
+  rectC->setPreferredSize(glm::vec2{70.0f});
+
+  auto s = std::make_shared<StackLayout>(root.get());
+	  s->setDirection(StackLayout::Direction::Vertical)
+	  .setAlign(StackLayout::Align::End)
+	  .setGap(12.0f);
+
+  root->setLayout(s);
+  root->addChild(rectA);
+  root->addChild(rectB);
+  root->addChild(rectC);
+  /*
   // 🔴 CLIP 1 - ClipView principal (grand cercle rouge)
   auto el = std::make_shared<View>();
   el->setPosition({50.0f, 50.0f});
@@ -206,7 +224,7 @@ int main() {
   auto l1 = event::link(*rectE.get(), &View::MouseEnter, *rectD.get(), &A::onEnter);
   auto l2 = event::link(*rectE.get(), &View::MouseEnter, [&](const MouseEventView&){ Log::debug("Hi !"); });
   auto l3 = event::link(*rectE.get(), &View::MouseLeave, *rectD.get(), &A::onLeave);
-
+*/
   /*
     HIERARCHIE FINALE:
  
