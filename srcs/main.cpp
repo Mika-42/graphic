@@ -9,7 +9,7 @@ import mka.graphic.window;
 import mka.graphic.opengl.renderer;
 import mka.graphic.view;
 import mka.graphic.layout.stack;
-//import mka.graphic.view.gridview;
+// import mka.graphic.view.gridview;
 import mka.graphic.sanitize;
 import mka.graphic.event;
 import mka.graphic.log;
@@ -21,7 +21,7 @@ enum class KeyNote { C, D, E, F, G, A, B };
 enum class KeySymbol { Sharp, Bemol, None };
 /*
 class PianoOctave : public View {
-	public:
+    public:
   glm::vec4 whiteKeyColor;
   glm::vec4 blackKeyColor;
   int octave = 0;
@@ -76,203 +76,202 @@ class PianoOctave : public View {
 */
 
 class A : public View {
-	public:
-		A() = default;
-		A(glm::vec4 c) : cc(c) {
-				aa.backgroundColorA = cc;
-				aa.backgroundColorB = cc;	
-		}
-	
-		void draw(Renderer &renderer) override {
+public:
+    A() = default;
+    A(glm::vec4 c) : cc(c) {
+        aa.backgroundColorA = cc;
+        aa.backgroundColorB = cc;
+    }
 
-			aa.geometry.x = getPosition(PositionType::Absolute).x;
-			aa.geometry.y = getPosition(PositionType::Absolute).y;
-			aa.geometry.z = getPrefferedSize().x;
-			aa.geometry.w = getPrefferedSize().y;
-			aa.radius = glm::vec4(90.0f);
+    void draw(Renderer &renderer) override {
 
-			aa.borderColor = glm::vec4(1.0f);
-			aa.shadowColor = {0.5f, 0.25f, 1.0f, 0.5f};
-			aa.shadowOffset = {10.0f, 10.0f};
-			aa.params = {60.0f, 50.0f, 10.0f, 5.0f };
-			aa.flags.z = getClipIndex();
-			renderer.add(aa);
-		}
+        aa.geometry.x = getPosition(PositionType::Absolute).x;
+        aa.geometry.y = getPosition(PositionType::Absolute).y;
+        aa.geometry.z = getPrefferedSize().x;
+        aa.geometry.w = getPrefferedSize().y;
+        aa.radius = glm::vec4(90.0f);
 
-		bool contain(const MouseEventView& mouse) override {
-			return (distance(aa, mouse.position()) <= mouse.cursorRadius());
-		}
+        aa.borderColor = glm::vec4(1.0f);
+        aa.shadowColor = {0.5f, 0.25f, 1.0f, 0.5f};
+        aa.shadowOffset = {10.0f, 10.0f};
+        aa.params = {60.0f, 50.0f, 10.0f, 5.0f};
+        aa.flags.z = getClipIndex();
+        renderer.add(aa);
+    }
 
-		void onEnter(const MouseEventView&) {
-			aa.backgroundColorA = aa.backgroundColorB = glm::vec4(1.0f, 0.0f, 0.5f, 1.0f);
-		}
+    bool contain(const MouseEventView &mouse) override {
+        return (distance(aa, mouse.position()) <= mouse.cursorRadius());
+    }
 
-		void onLeave(const MouseEventView&) {
-			aa.backgroundColorA = aa.backgroundColorB = cc;
-		}
+    void onEnter(const MouseEventView &) {
+        aa.backgroundColorA = aa.backgroundColorB = glm::vec4(1.0f, 0.0f, 0.5f, 1.0f);
+    }
 
-		void onKeyboardEvent(const KeyboardEventView &kb) override {
-			static float scroll = 0.0f;
+    void onLeave(const MouseEventView &) { aa.backgroundColorA = aa.backgroundColorB = cc; }
 
-			if(kb.isPressed(Key::A)) {
-				scroll += 2.0f;
-				setScrollY(scroll);
-			}
+    void onKeyboardEvent(const KeyboardEventView &kb) override {
+        static float scroll = 0.0f;
 
-			if(kb.isPressed(Key::Z)) {
-				scroll -= 2.0f;
-				setScrollY(scroll);
-			}
+        if (kb.isPressed(Key::A)) {
+            scroll += 2.0f;
+            setScrollY(scroll);
+        }
 
-		}
+        if (kb.isPressed(Key::Z)) {
+            scroll -= 2.0f;
+            setScrollY(scroll);
+        }
+    }
 
-	private:
-		glm::vec4 cc;
-		Rectangle aa;
+private:
+    glm::vec4 cc;
+    Rectangle aa;
 };
 
 int main() {
-  auto ctx = mka::graphic::createContext(mka::graphic::API::OpenGL,
-                                         mka::graphic::Loader::Glad);
-  Window app(1200, 800, "ClipView Nesting Test", std::move(ctx));
+    auto ctx = mka::graphic::createContext(mka::graphic::API::OpenGL, mka::graphic::Loader::Glad);
+    Window app(1200, 800, "ClipView Nesting Test", std::move(ctx));
 
-  // 🟦 ROOT FloatView - Conteneur flottant principal
-  auto root = std::make_shared<View>();
+    // 🟦 ROOT FloatView - Conteneur flottant principal
+    auto root = std::make_shared<View>();
 
-  auto rectA = std::make_shared<A>(glm::vec4{1.0f, 0.0f, 0.0f, 1.0f}); // Rouge
-  auto rectB = std::make_shared<A>(glm::vec4{0.0f, 1.0f, 0.0f, 1.0f}); // Rouge
-  auto rectC = std::make_shared<A>(glm::vec4{0.0f, 0.0f, 1.0f, 1.0f}); // Rouge
+    auto rectA = std::make_shared<A>(glm::vec4{1.0f, 0.0f, 0.0f, 1.0f}); // Rouge
+    auto rectB = std::make_shared<A>(glm::vec4{0.0f, 1.0f, 0.0f, 1.0f}); // Rouge
+    auto rectC = std::make_shared<A>(glm::vec4{0.0f, 0.0f, 1.0f, 1.0f}); // Rouge
+    auto rectD = std::make_shared<A>(glm::vec4{1.0f, 0.0f, 1.0f, 1.0f}); // Rouge
 
-  rectA->setPreferredSize(glm::vec2{200.0f});
-  rectB->setPreferredSize(glm::vec2{250.0f});
-  rectC->setPreferredSize(glm::vec2{70.0f});
+    rectA->setPreferredSize(glm::vec2{200.0f});
+    rectB->setPreferredSize(glm::vec2{250.0f});
+    rectC->setPreferredSize(glm::vec2{70.0f});
+    rectD->setPreferredSize(glm::vec2{70.0f});
 
-  rectB->setSizeMode(View::SizeMode::Fill);
+    rectB->setSizeMode(View::SizeMode::Fill);
+    rectD->setSizeMode(View::SizeMode::Fill);
 
-  auto s = std::make_shared<StackLayout>(root.get());
-	  s->setDirection(StackLayout::Direction::Vertical)
-	  .setAlign(StackLayout::Align::Center)
-	  .setGap(12.0f);
+    auto s = std::make_shared<StackLayout>(root.get());
 
-  root->setLayout(s);
-  root->addChild(rectA);
-  root->addChild(rectB);
-  root->addChild(rectC);
-  /*
-  // 🔴 CLIP 1 - ClipView principal (grand cercle rouge)
-  auto el = std::make_shared<View>();
-  el->setPosition({50.0f, 50.0f});
-  el->setPreferredSize({400.0f, 400.0f}); 
-  el->setRadius({200.0f, 200.0f, 200.0f, 200.0f}); 
-  el->setClip(true);
+    s->setDirection(StackLayout::Direction::Vertical).setAlign(StackLayout::Align::End).setGap(12.0f).reverse(true);
 
-  // 🟨 CLIP 2 - ClipView imbriqué (carré jaune avec coins arrondis)
-  auto clip2 = std::make_shared<View>();
-  clip2->setPosition({100.0f, 100.0f});
-  clip2->setSizeMode(View::SizeMode::Fixed);
-  clip2->setPreferredSize({250.0f, 250.0f});
-  clip2->setRadius(glm::vec4{20.0f, 50.0f, 100.0f, 0.0f});
-  clip2->setClip(true);
-  
-  // 🟢 CLIP 3 - ClipView le plus imbriqué (petit cercle vert)
-  auto clip3 = std::make_shared<View>();
-  clip3->setPosition({80.0f, 80.0f});
-  clip3->setPreferredSize({120.0f, 120.0f});
-  clip3->setClip(true);
+    root->setLayout(s);
+    root->addChild(rectA);
+    root->addChild(rectB);
+    root->addChild(rectC);
+    root->addChild(rectD);
+    /*
+    // 🔴 CLIP 1 - ClipView principal (grand cercle rouge)
+    auto el = std::make_shared<View>();
+    el->setPosition({50.0f, 50.0f});
+    el->setPreferredSize({400.0f, 400.0f});
+    el->setRadius({200.0f, 200.0f, 200.0f, 200.0f});
+    el->setClip(true);
 
-  // Contenu TEST 1 - Rectangle A (doit être COMPLETEMENT coupé par clip3)
-  auto rectA = std::make_shared<A>(glm::vec4{1.0f, 0.0f, 0.0f, 1.0f}); // Rouge
-  rectA->setPosition({-20.0f, -20.0f});
-  rectA->setPreferredSize({80.0f, 80.0f});
+    // 🟨 CLIP 2 - ClipView imbriqué (carré jaune avec coins arrondis)
+    auto clip2 = std::make_shared<View>();
+    clip2->setPosition({100.0f, 100.0f});
+    clip2->setSizeMode(View::SizeMode::Fixed);
+    clip2->setPreferredSize({250.0f, 250.0f});
+    clip2->setRadius(glm::vec4{20.0f, 50.0f, 100.0f, 0.0f});
+    clip2->setClip(true);
 
-  // Contenu TEST 2 - Rectangle B (partiellement visible dans clip3)
-  auto rectB = std::make_shared<A>(glm::vec4{0.0f, 1.0f, 0.0f, 1.0f}); // Vert
-  rectB->setPosition({20.0f, 20.0f});
-  rectB->setPreferredSize({100.0f, 100.0f});
+    // 🟢 CLIP 3 - ClipView le plus imbriqué (petit cercle vert)
+    auto clip3 = std::make_shared<View>();
+    clip3->setPosition({80.0f, 80.0f});
+    clip3->setPreferredSize({120.0f, 120.0f});
+    clip3->setClip(true);
 
-  // Contenu TEST 3 - Rectangle C (visible dans clip2 mais pas clip3)
-  auto rectC = std::make_shared<A>(glm::vec4{0.0f, 0.0f, 1.0f, 1.0f}); // Bleu
-  rectC->setPosition({100.0f, 50.0f});
-  rectC->setPreferredSize({120.0f, 80.0f});
+    // Contenu TEST 1 - Rectangle A (doit être COMPLETEMENT coupé par clip3)
+    auto rectA = std::make_shared<A>(glm::vec4{1.0f, 0.0f, 0.0f, 1.0f}); // Rouge
+    rectA->setPosition({-20.0f, -20.0f});
+    rectA->setPreferredSize({80.0f, 80.0f});
 
-  // Contenu TEST 4 - Rectangle D (visible dans clip1 mais pas clip2)
-  auto rectD = std::make_shared<A>(glm::vec4{1.0f, 1.0f, 0.0f, 1.0f}); // Jaune
-  rectD->setPosition({-50.0f, 150.0f});
-  rectD->setPreferredSize({150.0f, 100.0f}); 
-  rectD->setKeyboardFocus(true);
+    // Contenu TEST 2 - Rectangle B (partiellement visible dans clip3)
+    auto rectB = std::make_shared<A>(glm::vec4{0.0f, 1.0f, 0.0f, 1.0f}); // Vert
+    rectB->setPosition({20.0f, 20.0f});
+    rectB->setPreferredSize({100.0f, 100.0f});
 
-  // Contenu TEST 5 - Rectangle E (visible partout - référence)
-  auto rectE = std::make_shared<A>(glm::vec4{1.0f, 0.0f, 1.0f, 1.0f}); // Magenta
-  rectE->setPosition({0.0f, 0.0f});
-  rectE->setPreferredSize({80.0f, 80.0f});
+    // Contenu TEST 3 - Rectangle C (visible dans clip2 mais pas clip3)
+    auto rectC = std::make_shared<A>(glm::vec4{0.0f, 0.0f, 1.0f, 1.0f}); // Bleu
+    rectC->setPosition({100.0f, 50.0f});
+    rectC->setPreferredSize({120.0f, 80.0f});
 
-  // 🔧 ASSEMBLAGE IMBRIQUÉ (ORDRE IMPORTANT)
-  // clip3 contient A et B
-  clip3->addChild(rectA);
-  clip3->addChild(rectB);
-  
- // clip2 contient clip3 et C  
-  clip2->addChild(clip3);
-  clip2->addChild(rectC);
-	
-//  clip1 contient clip2 et D
-  el->addChild(clip2);
-  el->addChild(rectD);
-  
-  // root contient clip1 et E
-  root->addChild(el);
-  root->addChild(rectE);
+    // Contenu TEST 4 - Rectangle D (visible dans clip1 mais pas clip2)
+    auto rectD = std::make_shared<A>(glm::vec4{1.0f, 1.0f, 0.0f, 1.0f}); // Jaune
+    rectD->setPosition({-50.0f, 150.0f});
+    rectD->setPreferredSize({150.0f, 100.0f});
+    rectD->setKeyboardFocus(true);
 
-  auto l1 = event::link(*rectE.get(), &View::MouseEnter, *rectD.get(), &A::onEnter);
-  auto l2 = event::link(*rectE.get(), &View::MouseEnter, [&](const MouseEventView&){ Log::debug("Hi !"); });
-  auto l3 = event::link(*rectE.get(), &View::MouseLeave, *rectD.get(), &A::onLeave);
-*/
-  /*
-    HIERARCHIE FINALE:
- 
-  RealRoot
-  │
-  FloatView (root)
-  ├── ClipView1 🔴 (grand cercle 400x400)
-  │   ├── ClipView2 🟨 (carré 250x250)
-  │   │   ├── ClipView3 🟢 (petit cercle 120x120)
-  │   │   │   ├── Rect A 🔴 (COMPLÈTEMENT coupé)
-  │   │   │   └── Rect B 🟢 (partiellement visible)
-  │   │   └── Rect C 🔵 (visible dans clip2)
-  │   └── Rect D 🟡 (visible dans clip1)
-  └── Rect E 🟣 (visible partout)
-  
-----------------------------------------------------------
-	[0] Root (no_clip)
-	 └── [1] Float (no_clip)
-		  ├── [2] Node (no_clip)
-		  └── [3] Clip 1 (no_clip)
-			   ├── [5] D (clip = 3)
-			   └── [4] Clip 2 (clip = 3)
-					├── [6] C (clip = 4)
-					└── [6] Clip 3 (clip = 4)
-						 ├── [8] A (clip = 6)
-						 └── [9] B (clip = 6)
----------------------------------------------------------	
-	+-------+---------+-------------+
-	| Index | Nom     | Clip Parent |
-	+-------+---------+-------------+
-	| 0     | Root    | no_clip     |
-	| 1     | Float   | no_clip     |
-	| 2     | Node    | no_clip     |
-	| 3     | Clip 1  | no_clip     |
-	| 4     | Clip 2  | 3           |
-	| 5     | D       | 3           |
-	| 6     | C       | 4           |
-	| 7     | Clip 3  | 4           |
-	| 8     | A       | 6           |
-	| 9     | B       | 6           |
-	+-------+---------+-------------+
+    // Contenu TEST 5 - Rectangle E (visible partout - référence)
+    auto rectE = std::make_shared<A>(glm::vec4{1.0f, 0.0f, 1.0f, 1.0f}); // Magenta
+    rectE->setPosition({0.0f, 0.0f});
+    rectE->setPreferredSize({80.0f, 80.0f});
 
-	*/
+    // 🔧 ASSEMBLAGE IMBRIQUÉ (ORDRE IMPORTANT)
+    // clip3 contient A et B
+    clip3->addChild(rectA);
+    clip3->addChild(rectB);
 
-  app.setBackgroundColor(glm::vec4{1.0f});
-  app.setRoot(root);
+   // clip2 contient clip3 et C
+    clip2->addChild(clip3);
+    clip2->addChild(rectC);
 
-  return app.run();
+  //  clip1 contient clip2 et D
+    el->addChild(clip2);
+    el->addChild(rectD);
+
+    // root contient clip1 et E
+    root->addChild(el);
+    root->addChild(rectE);
+
+    auto l1 = event::link(*rectE.get(), &View::MouseEnter, *rectD.get(), &A::onEnter);
+    auto l2 = event::link(*rectE.get(), &View::MouseEnter, [&](const MouseEventView&){ Log::debug("Hi !"); });
+    auto l3 = event::link(*rectE.get(), &View::MouseLeave, *rectD.get(), &A::onLeave);
+  */
+    /*
+      HIERARCHIE FINALE:
+
+    RealRoot
+    │
+    FloatView (root)
+    ├── ClipView1 🔴 (grand cercle 400x400)
+    │   ├── ClipView2 🟨 (carré 250x250)
+    │   │   ├── ClipView3 🟢 (petit cercle 120x120)
+    │   │   │   ├── Rect A 🔴 (COMPLÈTEMENT coupé)
+    │   │   │   └── Rect B 🟢 (partiellement visible)
+    │   │   └── Rect C 🔵 (visible dans clip2)
+    │   └── Rect D 🟡 (visible dans clip1)
+    └── Rect E 🟣 (visible partout)
+
+  ----------------------------------------------------------
+      [0] Root (no_clip)
+       └── [1] Float (no_clip)
+            ├── [2] Node (no_clip)
+            └── [3] Clip 1 (no_clip)
+                 ├── [5] D (clip = 3)
+                 └── [4] Clip 2 (clip = 3)
+                      ├── [6] C (clip = 4)
+                      └── [6] Clip 3 (clip = 4)
+                           ├── [8] A (clip = 6)
+                           └── [9] B (clip = 6)
+  ---------------------------------------------------------
+      +-------+---------+-------------+
+      | Index | Nom     | Clip Parent |
+      +-------+---------+-------------+
+      | 0     | Root    | no_clip     |
+      | 1     | Float   | no_clip     |
+      | 2     | Node    | no_clip     |
+      | 3     | Clip 1  | no_clip     |
+      | 4     | Clip 2  | 3           |
+      | 5     | D       | 3           |
+      | 6     | C       | 4           |
+      | 7     | Clip 3  | 4           |
+      | 8     | A       | 6           |
+      | 9     | B       | 6           |
+      +-------+---------+-------------+
+
+      */
+
+    app.setBackgroundColor(glm::vec4{1.0f});
+    app.setRoot(root);
+
+    return app.run();
 }
