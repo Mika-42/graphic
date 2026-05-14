@@ -21,6 +21,7 @@ MODULES := \
 	$(SRC_DIR)/inputs/mouseview.cppm \
 	$(SRC_DIR)/views/view.cppm \
 	$(SRC_DIR)/layout/stack_layout.cppm \
+	$(SRC_DIR)/layout/grid_layout.cppm \
 	$(SRC_DIR)/context.cppm \
 	$(SRC_DIR)/window.cppm \
 

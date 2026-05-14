@@ -9,7 +9,7 @@ import mka.graphic.window;
 import mka.graphic.opengl.renderer;
 import mka.graphic.view;
 import mka.graphic.layout.stack;
-// import mka.graphic.view.gridview;
+import mka.graphic.layout.grid;
 import mka.graphic.sanitize;
 import mka.graphic.event;
 import mka.graphic.log;
@@ -89,11 +89,11 @@ public:
         aa.geometry.y = getPosition(PositionType::Absolute).y;
         aa.geometry.z = getPrefferedSize().x;
         aa.geometry.w = getPrefferedSize().y;
-        aa.radius = glm::vec4(90.0f);
+       // aa.radius = glm::vec4(90.0f);
 
         aa.borderColor = glm::vec4(1.0f);
-        aa.shadowColor = {0.5f, 0.25f, 1.0f, 0.5f};
-        aa.shadowOffset = {10.0f, 10.0f};
+       // aa.shadowColor = {0.5f, 0.25f, 1.0f, 0.5f};
+        //aa.shadowOffset = {10.0f, 10.0f};
         aa.params = {60.0f, 50.0f, 10.0f, 5.0f};
         aa.flags.z = getClipIndex();
         renderer.add(aa);
@@ -135,28 +135,45 @@ int main() {
     // 🟦 ROOT FloatView - Conteneur flottant principal
     auto root = std::make_shared<View>();
 
-    auto rectA = std::make_shared<A>(glm::vec4{1.0f, 0.0f, 0.0f, 1.0f}); // Rouge
-    auto rectB = std::make_shared<A>(glm::vec4{0.0f, 1.0f, 0.0f, 1.0f}); // Rouge
-    auto rectC = std::make_shared<A>(glm::vec4{0.0f, 0.0f, 1.0f, 1.0f}); // Rouge
-    auto rectD = std::make_shared<A>(glm::vec4{1.0f, 0.0f, 1.0f, 1.0f}); // Rouge
+    auto rectA = std::make_shared<A>(glm::vec4{1.0f, 0.0f, 0.0f, 0.75f}); // Rouge
+    auto rectB = std::make_shared<A>(glm::vec4{0.0f, 1.0f, 0.0f, 0.75f}); // Rouge
+    auto rectC = std::make_shared<A>(glm::vec4{0.0f, 0.0f, 1.0f, 0.75f}); // Rouge
+    //auto rectD = std::make_shared<A>(glm::vec4{1.0f, 0.0f, 1.0f, 1.0f}); // Rouge
 
-    rectA->setPreferredSize(glm::vec2{200.0f});
-    rectB->setPreferredSize(glm::vec2{250.0f});
-    rectC->setPreferredSize(glm::vec2{70.0f});
-    rectD->setPreferredSize(glm::vec2{70.0f});
+    rectA->setPreferredSize(glm::vec2{100.0f});
+    rectB->setPreferredSize(glm::vec2{100.0f});
+    rectC->setPreferredSize(glm::vec2{100.0f});
+   // rectD->setPreferredSize(glm::vec2{70.0f});
 
+    rectA->setSizeMode(View::SizeMode::Fill);
     rectB->setSizeMode(View::SizeMode::Fill);
-    rectD->setSizeMode(View::SizeMode::Fill);
+    rectC->setSizeMode(View::SizeMode::Fill);
 
     auto s = std::make_shared<StackLayout>(root.get());
 
     s->setDirection(StackLayout::Direction::Vertical).setAlign(StackLayout::Align::End).setGap(12.0f).reverse(true);
-
+	/*s->setColumns({
+			GridLayout::px(200.0f), 
+			GridLayout::fr(1.0f), 
+			GridLayout::fr(1.0f), 
+	})
+	.setRows({
+			GridLayout::fr(1.0f),
+			GridLayout::fr(1.0f),
+			GridLayout::fr(1.0f),
+	})
+	.setGap(0.0f);
+*/
     root->setLayout(s);
     root->addChild(rectA);
     root->addChild(rectB);
     root->addChild(rectC);
-    root->addChild(rectD);
+  //  root->addChild(rectD);
+
+//	s->placeChild(rectA, 0, 0, 2, 1, GridLayout::Align::End, GridLayout::Align::Start);  // Centré
+//	s->placeChild(rectB, 0, 1, 1, 1, GridLayout::Align::Center, GridLayout::Align::Start);     // Remplit + Start
+//	s->placeChild(rectC, 0, 2, 3, 1, GridLayout::Align::Start, GridLayout::Align::Start);         // Span complet + End
+
     /*
     // 🔴 CLIP 1 - ClipView principal (grand cercle rouge)
     auto el = std::make_shared<View>();

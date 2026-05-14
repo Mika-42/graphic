@@ -28,8 +28,13 @@ export namespace mka::graphic {
 			Layout(View* parent) : parentView(parent) {
 				if(!parent) {
 					Log::warn("Layout parent is not set.");
+				} else {
+					parent->setLayoutSize({
+						parent->geometry.z,
+						parent->geometry.w,
+					});
 				}
-
+				
 			}
             virtual void apply() {
 
@@ -53,8 +58,10 @@ export namespace mka::graphic {
             virtual ~Layout() = default;
 		
 			std::vector<std::shared_ptr<View>>& children() { return parentView->children; }
-			auto geometry() { return parentView->getGeometry(); } 
-		
+			auto geometry() const { 
+				return glm::vec4(parentView->getPosition(PositionType::Absolute), parentView->getPrefferedSize()); 
+			} 
+			const View* parent() const { return parentView; }
 		private:
 			View* parentView;
         };
