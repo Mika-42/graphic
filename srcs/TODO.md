@@ -9,8 +9,6 @@
 
 ### Layout
 
-+ make an abstract class for layout (layout shouldn't be views)
-
 ### Keyboard
 
 + fix key for kb layout

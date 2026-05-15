@@ -10,6 +10,7 @@ import mka.graphic.opengl.renderer;
 import mka.graphic.view;
 import mka.graphic.layout.stack;
 import mka.graphic.layout.grid;
+import mka.graphic.layout.anchor;
 import mka.graphic.sanitize;
 import mka.graphic.event;
 import mka.graphic.log;
@@ -149,9 +150,13 @@ int main() {
     rectB->setSizeMode(View::SizeMode::Fill);
     rectC->setSizeMode(View::SizeMode::Fill);
 
-    auto s = std::make_shared<StackLayout>(root.get());
+    auto s = std::make_shared<AnchorLayout>(root.get());
 
-    s->setDirection(StackLayout::Direction::Vertical).setAlign(StackLayout::Align::End).setGap(12.0f).reverse(true);
+	s->bottom(rectA);
+	s->right(rectA);
+	s->top(rectA);
+	//s->right(rectA);
+//    s->setDirection(StackLayout::Direction::Vertical).setAlign(StackLayout::Align::End).setGap(12.0f).reverse(true);
 	/*s->setColumns({
 			GridLayout::px(200.0f), 
 			GridLayout::fr(1.0f), 
@@ -166,8 +171,8 @@ int main() {
 */
     root->setLayout(s);
     root->addChild(rectA);
-    root->addChild(rectB);
-    root->addChild(rectC);
+//    root->addChild(rectB);
+   // root->addChild(rectC);
   //  root->addChild(rectD);
 
 //	s->placeChild(rectA, 0, 0, 2, 1, GridLayout::Align::End, GridLayout::Align::Start);  // Centré
