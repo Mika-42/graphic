@@ -150,7 +150,6 @@ export namespace mka::graphic {
             return overflows;
         }
 
-        const glm::vec2 &getScroll() const { return scrollOffset; }
         glm::vec4 getClipRadius() const { return clipRect.radius; }
         const int32_t &getClipIndex() const { return currentClipIndex; }
         const glm::vec4 &getGeometry() const { return geometry; }
@@ -251,27 +250,6 @@ export namespace mka::graphic {
             clipRect.radius = radius;
         }
 
-        void setScroll(const glm::vec2 &s) {
-            if (scrollOffset != s) {
-                ScrollChanged.send(scrollOffset);
-            }
-
-            scrollOffset = s;
-        }
-        void setScrollX(float x) {
-            if (scrollOffset.x != x) {
-                ScrollChanged.send(scrollOffset);
-            }
-
-            scrollOffset.x = x;
-        }
-        void setScrollY(float y) {
-            if (scrollOffset.y != y) {
-                ScrollChanged.send(scrollOffset);
-            }
-
-            scrollOffset.y = y;
-        }
 
 		void setLayout(std::shared_ptr<Layout> l) {
 			layout = l;
@@ -340,8 +318,8 @@ export namespace mka::graphic {
 				s = size.preferred;
 			}
 
-			geometry.x = apos.x + scrollOffset.x;
-            geometry.y = apos.y + scrollOffset.y;
+			geometry.x = apos.x;
+            geometry.y = apos.y;
             geometry.z = s.x;
 			geometry.w = s.y;
         }
@@ -433,7 +411,6 @@ export namespace mka::graphic {
         glm::vec4 geometry = glm::vec4(0.0f);
         glm::vec2 relativePosition = glm::vec2(0.0f);
         glm::vec2 overflows = glm::vec2(0.0f);
-        glm::vec2 scrollOffset = glm::vec2(0.0f);
     };
 
 } // namespace mka::graphic

@@ -97,6 +97,10 @@ export namespace mka::graphic {
             return *this;
         }
 
+AnchorLayout &removeChild(std::shared_ptr<View> child) {
+	rules_.erase(child.get());
+	return *this;
+}
         AnchorLayout &left(std::shared_ptr<View> child, float margin = 0, float offset = 0) {
             return anchorChild(child, Anchor::Left, margin, offset);
         }

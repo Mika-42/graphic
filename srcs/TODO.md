@@ -8,6 +8,9 @@
 + add canva
 
 ### Layout
+modify stack layout to flex layout, add wrap and more
+allow to add child to layout and don't apply on all children of parent
+(`addChild()`)
 
 ### Keyboard
 

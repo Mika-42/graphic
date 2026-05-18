@@ -7,6 +7,7 @@ import mka.graphic.view;
 import mka.graphic.sanitize;
 import mka.graphic.log;
 
+//TODO add/remove chld
 export namespace mka::graphic {
     class StackLayout : public View::Layout {
     public:

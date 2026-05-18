@@ -8,9 +8,12 @@
 import mka.graphic.window;
 import mka.graphic.opengl.renderer;
 import mka.graphic.view;
+
 import mka.graphic.layout.stack;
 import mka.graphic.layout.grid;
 import mka.graphic.layout.anchor;
+import mka.graphic.layout.scroll;
+
 import mka.graphic.sanitize;
 import mka.graphic.event;
 import mka.graphic.log;
@@ -110,17 +113,17 @@ public:
 
     void onLeave(const MouseEventView &) { aa.backgroundColorA = aa.backgroundColorB = cc; }
 
+
+	Event<> APressed;
+	Event<> ZPressed;
     void onKeyboardEvent(const KeyboardEventView &kb) override {
-        static float scroll = 0.0f;
 
         if (kb.isPressed(Key::A)) {
-            scroll += 2.0f;
-            setScrollY(scroll);
-        }
+			APressed.send();
+		}
 
         if (kb.isPressed(Key::Z)) {
-            scroll -= 2.0f;
-            setScrollY(scroll);
+			ZPressed.send();
         }
     }
 
@@ -134,7 +137,7 @@ int main() {
     Window app(1200, 800, "ClipView Nesting Test", std::move(ctx));
 
     // 🟦 ROOT FloatView - Conteneur flottant principal
-    auto root = std::make_shared<View>();
+    auto root = std::make_shared<A>(glm::vec4{0.0f});
 
     auto rectA = std::make_shared<A>(glm::vec4{1.0f, 0.0f, 0.0f, 0.75f}); // Rouge
     auto rectB = std::make_shared<A>(glm::vec4{0.0f, 1.0f, 0.0f, 0.75f}); // Rouge
@@ -146,15 +149,30 @@ int main() {
     rectC->setPreferredSize(glm::vec2{100.0f});
    // rectD->setPreferredSize(glm::vec2{70.0f});
 
-    rectA->setSizeMode(View::SizeMode::Fill);
+	rectB->setPosition({10.0f, 30.0f});
+    //rectA->setSizeMode(View::SizeMode::Fill);
     rectB->setSizeMode(View::SizeMode::Fill);
     rectC->setSizeMode(View::SizeMode::Fill);
 
-    auto s = std::make_shared<AnchorLayout>(root.get());
+    auto s = std::make_shared<ScrollLayout>(root.get());
+	s->addChild(rectA);
+	s->addChild(rectB);
+//	s->setMinScrollY(0.0f);
+//	s->setMaxScrollY(100.0f);
 
-	s->bottom(rectA);
-	s->right(rectA);
-	s->top(rectA);
+	int counter = 0.0f;
+	root->setKeyboardFocus(true);
+
+    auto l1 = event::link(*root.get(), &A::APressed, [&]{ 
+			counter++; 
+			s->setScrollY((float)counter);
+			s->setScrollX((float)counter);
+	});  
+    auto l2 = event::link(*root.get(), &A::ZPressed, [&]{ 
+			counter--;   
+			s->setScrollY((float)counter); 
+			s->setScrollX((float)counter); 
+	});
 	//s->right(rectA);
 //    s->setDirection(StackLayout::Direction::Vertical).setAlign(StackLayout::Align::End).setGap(12.0f).reverse(true);
 	/*s->setColumns({
@@ -171,7 +189,7 @@ int main() {
 */
     root->setLayout(s);
     root->addChild(rectA);
-//    root->addChild(rectB);
+    root->addChild(rectB);
    // root->addChild(rectC);
   //  root->addChild(rectD);
 

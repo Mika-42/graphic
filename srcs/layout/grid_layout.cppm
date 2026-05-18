@@ -54,13 +54,29 @@ export namespace mka::graphic {
             return *this;
         }
 
-        void placeChild(std::shared_ptr<View> child, size_t row, size_t col, size_t rowSpan = 1, size_t colSpan = 1,
+        GridLayout &placeChild(std::shared_ptr<View> child, size_t row, size_t col, size_t rowSpan = 1, size_t colSpan = 1,
                         Align h = Align::Start, Align v = Align::Start) {
             childCells[child.get()] = {row, col, rowSpan, colSpan, h, v};
+			return *this;
         }
+
+		GridLayout& removeChild(std::shared_ptr<View> child) {
+			childCells.erase(child.get());
+			return *this;
+		}
 
         GridLayout &setGap(float v) {
             gaps = glm::vec2(sanitizeFloat(v));
+            return *this;
+        }
+
+        GridLayout &setRowGap(float v) {
+            gaps.x = sanitizeFloat(v);
+            return *this;
+        }
+
+        GridLayout &setColumnGap(float v) {
+            gaps.y = sanitizeFloat(v);
             return *this;
         }
 
